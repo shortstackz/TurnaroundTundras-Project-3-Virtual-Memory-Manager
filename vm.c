@@ -69,20 +69,50 @@ static void initialize_memory(void)
     /* TODO: Initialize all page-table entries, TLB entries,
      * frame_to_page, last_access, clocks, and counters.
      */
+    /* DONE TODO!
+    */
+    for (int i = 0; i < NUM_PAGES; i++) {
+        page_table[i].frame_number = -1;
+        page_table[i].valid = 0;
+        last_access[i] = 0;
+    }
+
+    for (int i = 0; i < TLB_SIZE; i++) {
+        tlb[i].page_number = -1;
+        tlb[i].frame_number = -1;
+        tlb[i].valid = 0;
+        tlb[i].insertion_order = 0;
+    }
+
+    for (int i = 0; i < NUM_FRAMES; i++) {
+        frame_to_page[i] = -1;
+    }
+
+    memset(physical_memory, 0, sizeof(physical_memory));
+
+    access_clock = 0;
+    tlb_insertion_clock = 0;
+    next_free_frame = 0;
+
+    total_addresses = 0;
+    page_faults = 0;
+    tlb_hits = 0;
 }
 
 static int get_page_number(int logical_address)
 {
     /* TODO: Extract the upper eight bits. */
-    (void)logical_address;
-    return -1;
+    /* DONE TODO!
+    */
+    return (logical_address >> 8) & 0xFF;
 }
 
 static int get_offset(int logical_address)
 {
     /* TODO: Extract the lower eight bits. */
-    (void)logical_address;
-    return -1;
+    /* DONE TODO!
+    */
+    return logical_address & 0xFF;
 }
 
 static int search_tlb(int page_number)
