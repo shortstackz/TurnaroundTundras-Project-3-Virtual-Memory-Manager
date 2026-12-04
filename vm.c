@@ -119,8 +119,15 @@ static int search_tlb(int page_number)
 {
     /* TODO: Return the frame on a valid hit; otherwise -1.
      * Do NOT change FIFO insertion order on a hit.
+     * DONE TODO!
      */
-    (void)page_number;
+    for (int i = 0; i < TLB_SIZE; i++) {
+        if (tlb[i].valid && tlb[i].page_number == page_number) {
+            /* Update insertion order only on hit 
+            * so ht doesn't affect FIFO */
+            return tlb[i].frame_number;
+        }
+    }
     return -1;
 }
 
