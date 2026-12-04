@@ -136,21 +136,59 @@ static void update_tlb(int page_number, int frame_number)
     /* TODO: Avoid duplicate valid entries. Reuse invalid slots.
      * If full, replace the valid entry with the oldest
      * insertion_order. Update insertion order only on insertion.
+     * DONE TODO!
      */
-    (void)page_number;
-    (void)frame_number;
+    int target = -1;
+
+    /* Check if page is valid, keep it (no duplicate) and leave FIFO unchanged*/
+    for (int i = 0; i < TLB_SIZE; i++) {
+        if (tlb[i].valid && tlb[i].page_number == page_number) {
+            tlb[i].frame_number = frame_number;
+            return;
+        }
+    }
+
+    for (int i = 0; i < TLB_SIZE; i++) {
+        if (!tlb[i].valid) {
+            target = i;
+            break;
+        }
+    }
+
+    /* Reuse invalid/empty slots if available */
+    if (target == -1) {
+        target = 0;
+        for (int i = 1; i < TLB_SIZE; i++) {
+            if (tlb[i].insertion_order < tlb[target].insertion_order) {
+                target = i;
+            }
+        }
+    }
+    /* TLB full: FIFO - replace valid entry inserted earliest */
+    tlb[target].page_number = page_number;
+    tlb[target].frame_number = frame_number;
+    tlb[target].valid = 1;
+    tlb[target].insertion_order = ++tlb_insertion_clock;
 }
 
 static void invalidate_tlb(int page_number)
 {
-    /* TODO: Invalidate ALL entries mapping the evicted page. */
-    (void)page_number;
+    /* TODO: Invalidate ALL entries mapping the evicted page. 
+    * DONE TODO! 
+    */
+    for (int i = 0; i < TLB_SIZE; i++) {
+        if (tlb[i].valid && tlb[i].page_number == page_number) {
+            tlb[i].valid = 0;
+        }
+    }
 }
 
 static int search_page_table(int page_number)
 {
     /* TODO: Return resident frame, or -1 if page is absent. */
-    (void)page_number;
+    if (page_table[page_number].valid) {
+        return page_table[page_number].frame_number;
+    }
     return -1;
 }
 
