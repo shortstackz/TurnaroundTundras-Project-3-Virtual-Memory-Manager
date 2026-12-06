@@ -3,7 +3,7 @@
  * Physical memory: 64 frames; TLB: 16 entries
  * TLB replacement: FIFO; physical page replacement: LRU
  *
- * Team Name:
+ * Team Name: TurnaroundTundras
  *
  * Complete the TODO functions. This starter intentionally does not
  * implement address translation or replacement algorithms.
@@ -194,32 +194,46 @@ static int search_page_table(int page_number)
 
 static void load_page(int page_number, int frame_number)
 {
-    /* TODO: Seek to page_number * PAGE_SIZE in backing_store,
-     * then read exactly PAGE_SIZE bytes into physical_memory
-     * starting at frame_number * PAGE_SIZE. Check for errors.
-     */
-    (void)page_number;
-    (void)frame_number;
+    // TODO: DONE
+    if (fseek(backing_store, (long)page_number * PAGE_SIZE, SEEK_SET) != 0) {
+        perror("Failed to load page in backing store");
+        exit(EXIT_FAILURE);
+    }
+
+    if(fread(&physical_memory[frame_number * PAGE_SIZE], 1, PAGE_SIZE, backing_store) != PAGE_SIZE){
+        fprintf(stderr, "Failed reading page %d from backing store\n", page_number);
+        exit(EXIT_FAILURE);
+    }
 }
 
 static void update_lru(int page_number)
 {
-    /* TODO: Increment access_clock and record this page's
-     * latest reference in last_access[page_number].
-     * Called once for EVERY logical address, including TLB hits.
-     */
-    (void)page_number;
+    // TODO: DONE
+    last_access[page_number] = ++access_clock; 
 }
 
 static int lru_page_replacement(void)
 {
-    /* TODO: Only called when all 64 frames are occupied.
-     * 1. Find resident page with smallest last_access value.
-     * 2. Invalidate its page-table entry and all TLB mappings.
-     * 3. Return its frame for reuse.
-     * Do not choose the oldest-loaded page (that would be FIFO).
-     */
-    return -1;
+    // TODO: DONE
+    int lru_frame = -1;
+    int lru_page = -1;
+
+    for(int f = 0; f < NUM_FRAMES; f++){
+        int page = frame_to_page[f];
+        if(page != -1 && page_table[page].valid){
+            if(lru_frame == -1 || last_access[page] < last_access[lru_page]){
+                lru_frame = f;
+                lru_page = page;
+            }
+        }
+    }
+
+    page_table[lru_page].valid = 0;
+    page_table[lru_page].frame_number = -1;
+    invalidate_tlb(lru_page);
+    frame_to_page[lru_frame] = -1;
+
+    return lru_frame;
 }
 
 static int handle_page_fault(int page_number)
@@ -260,6 +274,13 @@ static void print_statistics(void)
      * rate, tlb_hits, and TLB-hit rate. Use two decimals for
      * percentages and handle zero addresses safely.
      */
+    printf("\n========== Performance Statistics ==========\n\n");
+    printf("Total Addresses: %llu\n", total_addresses);
+    printf("Page Faults: %llu\n", page_faults);
+    //Page fault rate not complete 
+    printf("TLB Hits: %llu\n", tlb_hits);
+    //TLB hit rate not complete
+    printf("\n============================================\n")
 }
 
 int main(int argc, char *argv[])
