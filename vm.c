@@ -269,8 +269,8 @@ static int translate_address(int logical_address)
     } 
     else {
         frame_number = search_page_table(page_number);
-        if (frame_number == 1) {
-            frame_number = handle_page_number(page_number);
+        if (frame_number == -1) {
+            frame_number = handle_page_fault(page_number);
         }  
         update_tlb(page_number, frame_number);
     }
@@ -300,7 +300,7 @@ static void print_statistics(void)
     printf("Page Fault Rate: %.2f%%\n", page_fault_rate); 
     printf("TLB Hits: %llu\n", tlb_hits);
     printf("TLB Hit Rate: %.2f%%\n", tlb_hit_rate);
-    printf("\n============================================\n")
+    printf("\n============================================\n");
 }
 
 int main(int argc, char *argv[])
